@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root {
     --primary: #1B4F72;
@@ -33,11 +34,37 @@
   .app-header {
     background: linear-gradient(135deg, var(--primary-dark), var(--primary));
     color: #fff;
-    padding: 18px 24px;
+    padding: 14px 24px;
     box-shadow: 0 2px 12px rgba(0,0,0,.18);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
   }
-  .app-header h1 { font-size: 1.55rem; font-weight: 700; }
-  .app-header p { font-size: 0.95rem; opacity: .9; margin-top: 4px; }
+  .app-header .header-text { flex: 1; min-width: 220px; }
+  .app-header h1 { font-size: 1.45rem; font-weight: 700; margin: 0; }
+  .app-header p { font-size: 0.9rem; opacity: .9; margin-top: 3px; }
+  .app-header .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .app-header .btn-primary {
+    background: #fff;
+    color: var(--primary-dark);
+  }
+  .app-header .btn-primary:hover {
+    background: #EBF5FB;
+  }
+  .app-header .btn-success {
+    background: #196F3D;
+    color: #fff;
+  }
+  .app-header .btn-success:hover {
+    background: #145A32;
+  }
   .container {
     max-width: 1280px;
     margin: 0 auto;
@@ -295,20 +322,30 @@
   /* A4 page styles for report */
   .a4-page {
     width: 210mm;
+    height: 297mm;
     min-height: 297mm;
+    max-height: 297mm;
     margin: 12px auto;
     background: #fff;
     box-shadow: 0 2px 12px rgba(0,0,0,.15);
-    padding: 18mm 18mm 22mm 25mm; /* top right bottom left — leave room for footer */
+    padding: 16mm 16mm 20mm 22mm;
     position: relative;
     page-break-after: always;
-    font-size: 11.5pt;
+    font-size: 11pt;
     box-sizing: border-box;
+    overflow: hidden;
   }
   .a4-page.landscape {
     width: 297mm;
+    height: 210mm;
     min-height: 210mm;
-    padding: 14mm 18mm 18mm 20mm;
+    max-height: 210mm;
+    padding: 10mm 14mm 14mm 16mm;
+  }
+  /* used while capturing for PDF — no shadow/margin so canvas matches page size */
+  .a4-page.exporting {
+    margin: 0 !important;
+    box-shadow: none !important;
   }
   .a4-page h1 {
     text-align: center;
@@ -344,15 +381,15 @@
   .a4-page td { padding: 3px; }
   .footer-agency {
     position: absolute;
-    bottom: 9mm;
-    left: 25mm;
-    right: 18mm;
+    bottom: 7mm;
+    left: 22mm;
+    right: 16mm;
     border-top: 0.8pt solid #7F8C8D;
-    padding-top: 3px;
+    padding-top: 2px;
     text-align: right;
-    font-size: 10pt;
+    font-size: 9.5pt;
     color: #4D5656;
-    line-height: 1.25;
+    line-height: 1.2;
   }
   .a4-page.landscape .footer-agency {
     left: 20mm;
@@ -384,33 +421,60 @@
     border: 1px solid #1B4F72;
     border-radius: 4px;
     overflow: hidden;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
   .kpi-report .cell {
     text-align: center;
-    padding: 4px 3px;
     border-right: 1px solid #AED6F1;
+    display: flex;
+    flex-direction: column;
   }
   .kpi-report .cell:last-child { border-right: none; }
   .kpi-report .head {
     background: #1B4F72;
     color: #fff;
-    font-size: 8.5pt;
+    font-size: 9pt;
     font-weight: 600;
-    padding: 4px 2px;
+    padding: 0 4px;
+    line-height: 1.25;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
   }
   .kpi-report .val {
     background: #EBF5FB;
-    font-size: 11pt;
+    font-size: 12pt;
     font-weight: 700;
     color: #154360;
-    padding: 4px 2px;
+    padding: 0 4px;
+    line-height: 1.25;
+    height: 42px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+  .kpi-report .val .unit {
+    font-size: 9pt;
+    font-weight: 600;
+    color: #2874A6;
+    display: block;
+    margin-top: 1px;
   }
   .kpi-report .sub {
     background: #F8F9F9;
-    font-size: 7.5pt;
+    font-size: 8pt;
     color: #5D6D7E;
-    padding: 2px;
+    padding: 5px 5px 6px;
+    line-height: 1.3;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
   }
   @media print {
     body * { visibility: hidden; }
@@ -429,8 +493,14 @@
 </head>
 <body>
 <div class="app-header">
-  <h1>ระบบเลือกสถานีฝน + คำนวณน้ำท่า (Terrain)</h1>
-  <p>เครื่องมือประเมินปริมาณน้ำท่ารายเดือนตามลักษณะภูมิประเทศ · รองรับการส่งออกรายงาน PDF แบบเดียวกับสคริปต์ต้นฉบับ</p>
+  <div class="header-text">
+    <h1>ระบบเลือกสถานีฝน + คำนวณน้ำท่า (Terrain)</h1>
+    <p>เครื่องมือประเมินปริมาณน้ำท่ารายเดือนตามลักษณะภูมิประเทศ · รองรับการส่งออกรายงาน PDF แบบเดียวกับสคริปต์ต้นฉบับ</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-primary" onclick="recalculate()">คำนวณใหม่</button>
+    <button class="btn btn-success" onclick="openReport()">ส่งออกรายงาน PDF</button>
+  </div>
 </div>
 
 <div class="container">
@@ -563,22 +633,18 @@
           เหมาะกับพื้นที่ประมาณ 25–100 ตร.กม. &nbsp;|&nbsp;
           ตัวปรับฤดูกาล: เม.ย.×0.97, พ.ค.×0.96, มิ.ย.×0.95, ก.ย.–ต.ค.×1.05, อื่น×1.00 (ติดลบ=0)
         </p>
-        <div class="actions">
-          <button class="btn btn-primary" onclick="recalculate()">คำนวณใหม่</button>
-          <button class="btn btn-success" onclick="openReport()">ส่งออกรายงาน PDF</button>
-        </div>
       </div>
 
       <div class="card">
         <h2>กราฟปริมาณน้ำฝนและน้ำท่ารายเดือน</h2>
-        <div class="chart-box"><canvas id="mainChart"></canvas></div>
+        <div class="chart-box" style="height:380px"><canvas id="mainChart"></canvas></div>
       </div>
     </div>
   </div>
 
   <div class="card">
     <h2>แผนภูมิความสัมพันธ์ปริมาณน้ำฝนกับสัมประสิทธิ์น้ำท่า (Terrain A–E)</h2>
-    <div class="chart-box" style="height:380px"><canvas id="roChart"></canvas></div>
+    <div class="chart-box" style="height:400px"><canvas id="roChart"></canvas></div>
   </div>
 </div>
 
@@ -1003,22 +1069,22 @@ function openReport() {
     <div class="kpi-report">
       <div class="cell">
         <div class="head">ปริมาณน้ำฝนเฉลี่ยทั้งปี</div>
-        <div class="val">${c.totalRain.toFixed(2)} มม./ปี</div>
+        <div class="val">${c.totalRain.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} <span class="unit">มม./ปี</span></div>
         <div class="sub">พื้นที่รับน้ำ ${c.area.toFixed(2)} ตร.กม.</div>
       </div>
       <div class="cell">
         <div class="head">ปริมาณน้ำท่ารายปีเฉลี่ย</div>
-        <div class="val">${c.annualMcm.toFixed(3)} ล้าน ลบ.ม./ปี</div>
+        <div class="val">${c.annualMcm.toFixed(3)} <span class="unit">ล้าน ลบ.ม./ปี</span></div>
         <div class="sub">(${c.totalVol.toLocaleString("en-US",{maximumFractionDigits:0})} ลบ.ม./ปี)</div>
       </div>
       <div class="cell">
-        <div class="head">อัตราการไหลจำเพาะ (Specific Yield)</div>
-        <div class="val">${c.specificYield.toFixed(2)} ล./วิ/ตร.กม.</div>
+        <div class="head">อัตราการไหลจำเพาะ<br>(Specific Yield)</div>
+        <div class="val">${c.specificYield.toFixed(2)} <span class="unit">ลิตร/วินาที/ตร.กม.</span></div>
         <div class="sub">ฤดูฝน (พ.ค.–ต.ค.): ${c.wetVolMcm.toFixed(3)} ล้าน ลบ.ม. (${c.wetPct.toFixed(1)}%)</div>
       </div>
       <div class="cell">
         <div class="head">สัมประสิทธิ์น้ำท่าเฉลี่ยทั้งปี</div>
-        <div class="val">${c.avgRo.toFixed(2)} %</div>
+        <div class="val">${c.avgRo.toFixed(2)} <span class="unit">%</span></div>
         <div class="sub">ฤดูแล้ง (พ.ย.–เม.ย.): ${c.dryVolMcm.toFixed(3)} ล้าน ลบ.ม. (${c.dryPct.toFixed(1)}%)</div>
       </div>
     </div>
@@ -1060,8 +1126,8 @@ function openReport() {
   <!-- Page 2 Landscape - Chart -->
   <div class="a4-page landscape" id="page2">
     <h3 style="margin-top:0">4. แผนภูมิแสดงปริมาณน้ำฝนและปริมาณน้ำท่าเฉลี่ยรายเดือน — โครงการ ${esc(c.project.name)}</h3>
-    ${mainImg ? `<img src="${mainImg}" style="width:100%;max-height:145mm;object-fit:contain;display:block;margin:8px auto">` : ""}
-    <p style="font-size:11pt;margin-top:10px;line-height:1.4">
+    ${mainImg ? `<img src="${mainImg}" style="width:88%;max-height:115mm;object-fit:contain;display:block;margin:8px auto 6px">` : ""}
+    <p style="font-size:10.5pt;margin-top:8px;line-height:1.4">
       <b>สรุปภาพรวมรายปี:</b> ปริมาณน้ำฝนรวมทั้งปี <b>${c.totalRain.toFixed(2)} มม./ปี</b>
       เกิดเป็นปริมาณน้ำท่าสุทธิ <b>${c.annualMcm.toFixed(3)} ล้าน ลบ.ม./ปี</b>
       (ฤดูฝน พ.ค.–ต.ค. คิดเป็น <b>${c.wetPct.toFixed(1)}%</b> หรือ <b>${c.wetVolMcm.toFixed(3)} ล้าน ลบ.ม.</b>
@@ -1074,7 +1140,7 @@ function openReport() {
   <div class="a4-page" id="page3">
     <h3 style="margin-top:0">5. แผนที่ปริมาณน้ำท่าเฉลี่ยต่อหน่วยพื้นที่รับน้ำฝนใน 22 ลุ่มน้ำหลัก</h3>
     <div style="text-align:center;margin:4px 0 2px">
-      <img src="${MAP_B64}" alt="แผนที่ปริมาณน้ำท่าเฉลี่ยต่อหน่วยพื้นที่รับน้ำฝน" style="max-width:100%;max-height:200mm;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto">
+      <img src="${MAP_B64}" alt="แผนที่ปริมาณน้ำท่าเฉลี่ยต่อหน่วยพื้นที่รับน้ำฝน" style="max-width:100%;max-height:230mm;width:auto;height:auto;object-fit:contain;display:block;margin:0 auto">
     </div>
     <p style="font-size:8.5pt;color:#4D5656;text-align:center;margin-top:4px;line-height:1.3">
       ที่มา: ฝ่ายวิจัยและอุทกวิทยาประยุกต์ ส่วนอุทกวิทยา สำนักบริหารจัดการน้ำและอุทกวิทยา กรมชลประทาน (ช่วงข้อมูล ปีน้ำ 2448–2562)
@@ -1085,7 +1151,7 @@ function openReport() {
   <!-- Page 4 Landscape - RO Chart -->
   <div class="a4-page landscape" id="page4">
     <h3 style="margin-top:0">6. แผนภูมิความสัมพันธ์ปริมาณน้ำฝนและสัมประสิทธิ์น้ำท่า (Runoff Coefficient Chart)</h3>
-    ${roImg ? `<img src="${roImg}" style="width:100%;max-height:150mm;object-fit:contain;display:block;margin:10px auto">` : ""}
+    ${roImg ? `<img src="${roImg}" style="width:96%;max-height:155mm;object-fit:contain;display:block;margin:6px auto 4px">` : ""}
     <div class="footer-agency">ฝ่ายปรับปรุงบำรุงรักษา<br>ส่วนบริหารจัดการน้ำและบำรุงรักษา สชป.8</div>
   </div>
   `;
@@ -1102,18 +1168,75 @@ function esc(s) {
   return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
-function downloadPdf() {
-  const element = document.getElementById("report-content");
-  const opt = {
-    margin: 0,
-    filename: `รายงานน้ำท่า_${lastCalc ? lastCalc.project.name : "report"}.pdf`,
-    image: { type: "jpeg", quality: 0.95 },
-    html2canvas: { scale: 2, useCORS: true, logging: false },
-    jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-    pagebreak: { mode: ["css", "legacy"], before: ".a4-page" }
-  };
-  // Note: mixed orientation pages are limited in html2pdf; landscape pages will be scaled
-  html2pdf().set(opt).from(element).save();
+async function downloadPdf() {
+  if (!lastCalc) { alert("กรุณาคำนวณก่อน"); return; }
+  if (typeof html2canvas === "undefined" || !window.jspdf) {
+    alert("ยังโหลดไลบรารี PDF ไม่ครบ กรุณารีเฟรชหน้าแล้วลองใหม่");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const pages = [...document.querySelectorAll("#report-content .a4-page")];
+  if (!pages.length) { alert("ไม่พบหน้าของรายงาน"); return; }
+
+  const filename = `รายงานน้ำท่า_${lastCalc.project.name || "report"}.pdf`;
+  const toolbarBtns = document.querySelectorAll(".report-toolbar button");
+  toolbarBtns.forEach(b => { b.disabled = true; });
+  const dlBtn = document.querySelector('.report-toolbar button.btn-success');
+  const oldLabel = dlBtn ? dlBtn.textContent : "";
+  if (dlBtn) dlBtn.textContent = "กำลังสร้าง PDF...";
+
+  try {
+    let pdf = null;
+
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      const isLand = page.classList.contains("landscape");
+
+      page.classList.add("exporting");
+
+      // รอให้ภาพ/ฟอนต์ในหน้านิ่งก่อนจับภาพ
+      await new Promise(r => setTimeout(r, 80));
+
+      const canvas = await html2canvas(page, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: page.scrollWidth,
+        windowHeight: page.scrollHeight,
+      });
+
+      page.classList.remove("exporting");
+
+      const imgData = canvas.toDataURL("image/jpeg", 0.93);
+      const orient = isLand ? "landscape" : "portrait";
+      const pageW = isLand ? 297 : 210;
+      const pageH = isLand ? 210 : 297;
+
+      if (!pdf) {
+        pdf = new jsPDF({ orientation: orient, unit: "mm", format: "a4", compress: true });
+      } else {
+        pdf.addPage("a4", orient);
+      }
+
+      // ใส่ภาพเต็มหน้ากระดาษ (กันขอบขาว/ย่อผิดสัดส่วน)
+      pdf.addImage(imgData, "JPEG", 0, 0, pageW, pageH, undefined, "FAST");
+    }
+
+    pdf.save(filename);
+  } catch (err) {
+    console.error(err);
+    alert("สร้าง PDF ไม่สำเร็จ: " + (err && err.message ? err.message : err));
+  } finally {
+    document.querySelectorAll("#report-content .a4-page.exporting")
+      .forEach(el => el.classList.remove("exporting"));
+    toolbarBtns.forEach(b => { b.disabled = false; });
+    if (dlBtn) dlBtn.textContent = oldLabel || "ดาวน์โหลด PDF";
+  }
 }
 
 // Init
