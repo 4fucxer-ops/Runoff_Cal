@@ -30,6 +30,9 @@
     color: var(--text);
     line-height: 1.45;
     font-size: 15px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: hidden;
   }
   .app-header {
     background: linear-gradient(135deg, var(--primary-dark), var(--primary));
@@ -143,7 +146,10 @@
     margin-top: 6px;
   }
   @media (max-width: 700px) {
-    .terrain-options { grid-template-columns: 1fr 1fr; }
+    .terrain-options { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 380px) {
+    .terrain-options { grid-template-columns: 1fr 1fr; gap: 6px; }
   }
   .terrain-btn {
     border: 2px solid var(--border);
@@ -215,6 +221,9 @@
   }
   @media (max-width: 800px) {
     .kpi-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 420px) {
+    .kpi-grid { grid-template-columns: 1fr; }
   }
   .kpi {
     background: linear-gradient(160deg, #EBF5FB, #fff);
@@ -342,10 +351,14 @@
     max-height: 210mm;
     padding: 10mm 14mm 14mm 16mm;
   }
-  /* used while capturing for PDF — no shadow/margin so canvas matches page size */
+  /* used while capturing for PDF — exact page box, no shadow/margin */
   .a4-page.exporting {
     margin: 0 !important;
     box-shadow: none !important;
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    transform: none !important;
   }
   .a4-page h1 {
     text-align: center;
@@ -476,16 +489,193 @@
     justify-content: center;
     box-sizing: border-box;
   }
+  /* ===== Mobile / Tablet ===== */
+  @media (max-width: 960px) {
+    .app-header {
+      padding: 12px 14px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .app-header .header-text { min-width: 0; }
+    .app-header h1 { font-size: 1.2rem; line-height: 1.3; }
+    .app-header p { font-size: 0.82rem; }
+    .app-header .header-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .app-header .header-actions .btn {
+      width: 100%;
+      justify-content: center;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+    }
+    .container {
+      padding: 12px 10px 40px;
+    }
+    .card {
+      padding: 14px 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .form-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    select, input[type="text"], input[type="number"] {
+      font-size: 16px; /* กัน iOS zoom ตอนโฟกัส */
+      padding: 11px 12px;
+      min-height: 44px;
+    }
+    .terrain-btn {
+      padding: 12px 8px;
+      min-height: 64px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .terrain-btn .code { font-size: 1.25rem; }
+    .terrain-btn .desc { font-size: 0.7rem; }
+    .kpi {
+      padding: 12px 10px;
+    }
+    .kpi .value { font-size: 1.2rem; }
+    .kpi .label { font-size: 0.75rem; }
+    .table-wrap {
+      margin: 0 -4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    table { font-size: 0.82rem; }
+    th, td { padding: 6px 5px; white-space: nowrap; }
+    .chart-box {
+      height: 260px !important;
+      margin-top: 4px;
+    }
+    .note {
+      font-size: 0.78rem;
+      padding: 8px 10px;
+    }
+    .rain-preview { gap: 5px; }
+    .rain-chip { font-size: 0.72rem; padding: 4px 7px; }
+
+    /* Report overlay บนมือถือ */
+    #report-overlay {
+      padding: 0;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+    .report-panel {
+      max-width: none;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      border-radius: 0;
+    }
+    .report-toolbar {
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+    }
+    .report-toolbar > span {
+      width: 100%;
+      font-size: 0.95rem;
+    }
+    .report-toolbar > div {
+      width: 100%;
+      display: grid !important;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .report-toolbar .btn {
+      width: 100%;
+      justify-content: center;
+      padding: 10px 6px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    /* ย่อหน้า A4 ให้พอดีจอ (พรีวิว) — ตอนพิมพ์/PDF ยังใช้ขนาดจริง */
+    #report-content {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .a4-page {
+      width: min(210mm, 100%);
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      margin: 8px auto;
+      padding: 12px 14px 28px;
+      font-size: 10pt;
+      box-shadow: 0 1px 6px rgba(0,0,0,.12);
+      overflow: visible;
+    }
+    .a4-page.landscape {
+      width: min(297mm, 100%);
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      padding: 10px 12px 24px;
+    }
+    .a4-page .kpi-report {
+      grid-template-columns: 1fr 1fr;
+    }
+    .a4-page table { font-size: 8.5pt; }
+    .footer-agency {
+      position: static;
+      margin-top: 12px;
+      left: auto;
+      right: auto;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .app-header h1 { font-size: 1.08rem; }
+    .app-header p { display: none; }
+    .app-header .header-actions {
+      grid-template-columns: 1fr;
+    }
+    body { font-size: 14px; }
+    .card h2 .step {
+      width: 22px;
+      height: 22px;
+      font-size: 0.75rem;
+    }
+    .report-toolbar > div {
+      grid-template-columns: 1fr;
+    }
+    .a4-page .kpi-report {
+      grid-template-columns: 1fr;
+    }
+    .a4-page .info-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ปุ่มสัมผัสใหญ่ขึ้น */
+  @media (hover: none) and (pointer: coarse) {
+    .btn { min-height: 44px; }
+    .terrain-btn { min-height: 72px; }
+    select, input[type="text"], input[type="number"] { min-height: 46px; }
+  }
+
   @media print {
-    @page { size: A4; margin: 0; }
+    @page { size: A4 portrait; margin: 0; }
     @page landscape-page { size: A4 landscape; margin: 0; }
 
     html, body {
       background: #fff !important;
       margin: 0 !important;
       padding: 0 !important;
-      width: 100%;
-      height: auto;
+      width: 100% !important;
+      height: auto !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
     body * { visibility: hidden; }
     #report-overlay,
@@ -497,6 +687,7 @@
       display: block !important;
       padding: 0 !important;
       margin: 0 !important;
+      width: 100% !important;
     }
     .report-panel {
       box-shadow: none !important;
@@ -504,21 +695,34 @@
       max-width: none !important;
       width: 100% !important;
       border-radius: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
     }
     .report-toolbar { display: none !important; }
     #report-content {
       background: none !important;
       padding: 0 !important;
       margin: 0 !important;
+      width: 100% !important;
     }
     .a4-page {
+      width: 210mm !important;
+      height: 297mm !important;
+      min-height: 297mm !important;
+      max-height: 297mm !important;
       margin: 0 !important;
       box-shadow: none !important;
       page-break-after: always;
       break-after: page;
+      page-break-inside: avoid;
       overflow: hidden !important;
+      box-sizing: border-box !important;
     }
     .a4-page.landscape {
+      width: 297mm !important;
+      height: 210mm !important;
+      min-height: 210mm !important;
+      max-height: 210mm !important;
       page: landscape-page;
       page-break-after: always;
       break-after: page;
@@ -693,7 +897,8 @@
     <div class="report-toolbar">
       <span style="font-weight:600">รายงานการวิเคราะห์ปริมาณน้ำท่า</span>
       <div style="display:flex;gap:8px;align-items:center">
-        <button class="btn btn-success" onclick="printReport()">พิมพ์ / บันทึกเป็น PDF</button>
+        <button class="btn btn-success" onclick="downloadPdf()">ดาวน์โหลด PDF</button>
+        <button class="btn btn-outline" style="background:#fff;color:#154360" onclick="printReport()">พิมพ์</button>
         <button class="btn btn-outline" style="background:#fff;color:#154360" onclick="closeReport()">ปิด</button>
       </div>
     </div>
@@ -1226,6 +1431,13 @@ async function downloadPdf() {
     return;
   }
 
+  const overlay = document.getElementById("report-overlay");
+  if (!overlay.classList.contains("show")) {
+    openReport();
+    // รอให้ DOM/ภาพในรายงานเรนเดอร์ก่อนจับ
+    await new Promise(r => setTimeout(r, 400));
+  }
+
   const { jsPDF } = window.jspdf;
   const pages = [...document.querySelectorAll("#report-content .a4-page")];
   if (!pages.length) { alert("ไม่พบหน้าของรายงาน"); return; }
@@ -1237,33 +1449,68 @@ async function downloadPdf() {
   const oldLabel = dlBtn ? dlBtn.textContent : "";
   if (dlBtn) dlBtn.textContent = "กำลังสร้าง PDF...";
 
+  // A4 ที่ 96 DPI → พิกเซลเป้าหมาย (scale แยกใน html2canvas)
+  const PX_PER_MM = 96 / 25.4;
+  const portraitW = Math.round(210 * PX_PER_MM); // ~794
+  const portraitH = Math.round(297 * PX_PER_MM); // ~1123
+  const landW = Math.round(297 * PX_PER_MM);
+  const landH = Math.round(210 * PX_PER_MM);
+
   try {
     let pdf = null;
 
     for (let i = 0; i < pages.length; i++) {
       const page = pages[i];
       const isLand = page.classList.contains("landscape");
+      const targetW = isLand ? landW : portraitW;
+      const targetH = isLand ? landH : portraitH;
 
+      // บันทึก style เดิมแล้วบังคับขนาดพิกเซลให้ตรง A4
+      const prev = {
+        width: page.style.width,
+        height: page.style.height,
+        minHeight: page.style.minHeight,
+        maxHeight: page.style.maxHeight,
+        margin: page.style.margin,
+        boxShadow: page.style.boxShadow,
+      };
       page.classList.add("exporting");
+      page.style.width = targetW + "px";
+      page.style.height = targetH + "px";
+      page.style.minHeight = targetH + "px";
+      page.style.maxHeight = targetH + "px";
+      page.style.margin = "0";
+      page.style.boxShadow = "none";
 
-      // รอให้ภาพ/ฟอนต์ในหน้านิ่งก่อนจับภาพ
-      await new Promise(r => setTimeout(r, 80));
+      // รอ layout + ภาพ
+      await new Promise(r => setTimeout(r, 120));
 
       const canvas = await html2canvas(page, {
         scale: 2,
+        width: targetW,
+        height: targetH,
+        windowWidth: targetW,
+        windowHeight: targetH,
         useCORS: true,
         allowTaint: true,
         backgroundColor: "#ffffff",
         logging: false,
         scrollX: 0,
         scrollY: 0,
-        windowWidth: page.scrollWidth,
-        windowHeight: page.scrollHeight,
+        x: 0,
+        y: 0,
       });
 
+      // คืน style
       page.classList.remove("exporting");
+      page.style.width = prev.width;
+      page.style.height = prev.height;
+      page.style.minHeight = prev.minHeight;
+      page.style.maxHeight = prev.maxHeight;
+      page.style.margin = prev.margin;
+      page.style.boxShadow = prev.boxShadow;
 
-      const imgData = canvas.toDataURL("image/jpeg", 0.93);
+      const imgData = canvas.toDataURL("image/jpeg", 0.95);
       const orient = isLand ? "landscape" : "portrait";
       const pageW = isLand ? 297 : 210;
       const pageH = isLand ? 210 : 297;
@@ -1274,7 +1521,7 @@ async function downloadPdf() {
         pdf.addPage("a4", orient);
       }
 
-      // ใส่ภาพเต็มหน้ากระดาษ (กันขอบขาว/ย่อผิดสัดส่วน)
+      // ใส่ภาพเต็มหน้า A4 เป๊ะ (0,0 → กว้าง×สูงกระดาษ)
       pdf.addImage(imgData, "JPEG", 0, 0, pageW, pageH, undefined, "FAST");
     }
 
