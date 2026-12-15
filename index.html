@@ -896,7 +896,11 @@
   <div class="report-panel">
     <div class="report-toolbar">
       <span style="font-weight:600">รายงานการวิเคราะห์ปริมาณน้ำท่า</span>
-      <div style="display:flex;gap:8px;align-items:center">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.88rem;cursor:pointer;user-select:none;white-space:nowrap;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:6px">
+          <input type="checkbox" id="chkShowFooter" checked onchange="toggleReportFooter()" style="width:16px;height:16px;accent-color:#196F3D;cursor:pointer">
+          แสดงท้ายกระดาษ
+        </label>
         <button class="btn btn-success" onclick="downloadPdf()">ดาวน์โหลด PDF</button>
         <button class="btn btn-outline" style="background:#fff;color:#154360" onclick="printReport()">พิมพ์</button>
         <button class="btn btn-outline" style="background:#fff;color:#154360" onclick="closeReport()">ปิด</button>
@@ -1277,6 +1281,14 @@ function openReport() {
   const mainImg = mainChart ? mainChart.toBase64Image("image/png", 1) : "";
   const roImg = roChart ? roChart.toBase64Image("image/png", 1) : "";
 
+  // ท้ายกระดาษ — เปิด/ปิดได้จาก checkbox ในแถบเครื่องมือรายงาน
+  const showFooter = document.getElementById("chkShowFooter")
+    ? document.getElementById("chkShowFooter").checked
+    : true;
+  const footerHtml = showFooter
+    ? `<div class="footer-agency">ฝ่ายปรับปรุงบำรุงรักษา<br>ส่วนบริหารจัดการน้ำและบำรุงรักษา สชป.8</div>`
+    : "";
+
   const rows = c.monthsData.map(m => `
     <tr>
       <td style="text-align:center">${m.month}</td>
@@ -1364,7 +1376,7 @@ function openReport() {
       (2) Terrain ${c.terrain}: ${formulaStr} |
       ตัวปรับฤดูกาล: เม.ย.×0.97, พ.ค.×0.96, มิ.ย.×0.95, ก.ย.–ต.ค.×1.05, อื่นๆ×1.00 (ติดลบ=0)
     </p>
-    <div class="footer-agency">ฝ่ายปรับปรุงบำรุงรักษา<br>ส่วนบริหารจัดการน้ำและบำรุงรักษา สชป.8</div>
+    ${footerHtml}
   </div>
 
   <!-- Page 2 Landscape - Chart -->
@@ -1377,7 +1389,7 @@ function openReport() {
       (ฤดูฝน พ.ค.–ต.ค. คิดเป็น <b>${c.wetPct.toFixed(1)}%</b> หรือ <b>${c.wetVolMcm.toFixed(3)} ล้าน ลบ.ม.</b>
       และฤดูแล้ง พ.ย.–เม.ย. คิดเป็น <b>${c.dryPct.toFixed(1)}%</b> หรือ <b>${c.dryVolMcm.toFixed(3)} ล้าน ลบ.ม.</b>)
     </p>
-    <div class="footer-agency">ฝ่ายปรับปรุงบำรุงรักษา<br>ส่วนบริหารจัดการน้ำและบำรุงรักษา สชป.8</div>
+    ${footerHtml}
   </div>
 
   <!-- Page 3 Portrait - Map -->
@@ -1389,14 +1401,14 @@ function openReport() {
     <p style="font-size:8.5pt;color:#4D5656;text-align:center;margin-top:4px;line-height:1.3">
       ที่มา: ฝ่ายวิจัยและอุทกวิทยาประยุกต์ ส่วนอุทกวิทยา สำนักบริหารจัดการน้ำและอุทกวิทยา กรมชลประทาน (ช่วงข้อมูล ปีน้ำ 2448–2562)
     </p>
-    <div class="footer-agency">ฝ่ายปรับปรุงบำรุงรักษา<br>ส่วนบริหารจัดการน้ำและบำรุงรักษา สชป.8</div>
+    ${footerHtml}
   </div>
 
   <!-- Page 4 Landscape - RO Chart -->
   <div class="a4-page landscape" id="page4">
     <h3 style="margin-top:0">6. แผนภูมิความสัมพันธ์ปริมาณน้ำฝนและสัมประสิทธิ์น้ำท่า (Runoff Coefficient Chart)</h3>
     ${roImg ? `<img src="${roImg}" style="width:96%;max-height:155mm;object-fit:contain;display:block;margin:6px auto 4px">` : ""}
-    <div class="footer-agency">ฝ่ายปรับปรุงบำรุงรักษา<br>ส่วนบริหารจัดการน้ำและบำรุงรักษา สชป.8</div>
+    ${footerHtml}
   </div>
   `;
 
@@ -1406,6 +1418,14 @@ function openReport() {
 
 function closeReport() {
   document.getElementById("report-overlay").classList.remove("show");
+}
+
+/** เปิด/ปิดท้ายกระดาษ แล้วรีเฟรชรายงานถ้าเปิดอยู่ */
+function toggleReportFooter() {
+  const overlay = document.getElementById("report-overlay");
+  if (overlay && overlay.classList.contains("show") && lastCalc) {
+    openReport();
+  }
 }
 
 function esc(s) {
