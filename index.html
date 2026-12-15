@@ -321,9 +321,61 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
     z-index: 10;
   }
   .report-toolbar .btn { padding: 8px 16px; font-size: 0.9rem; }
+  .footer-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    background: #1ABC9C;
+    color: #fff;
+    padding: 7px 14px 7px 10px;
+    border-radius: 999px;
+    border: 2px solid rgba(255,255,255,.35);
+    transition: background .15s, box-shadow .15s, opacity .15s;
+    box-shadow: 0 1px 4px rgba(0,0,0,.18);
+  }
+  .footer-toggle:hover { background: #16A085; }
+  .footer-toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .footer-toggle .check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    color: #1ABC9C;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(0,0,0,.15);
+  }
+  .footer-toggle:not(.on) {
+    background: rgba(255,255,255,.18);
+    border-color: rgba(255,255,255,.35);
+    opacity: .92;
+  }
+  .footer-toggle:not(.on) .check {
+    background: rgba(255,255,255,.35);
+    color: transparent;
+  }
+  .footer-toggle:not(.on):hover { background: rgba(255,255,255,.28); }
   #report-content {
     padding: 0;
     background: #e8e8e8;
@@ -506,6 +558,12 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+    .app-header .header-actions .footer-toggle {
+      grid-column: 1 / -1;
+      justify-content: center;
+      width: 100%;
+      box-sizing: border-box;
+    }
     .app-header .header-actions .btn {
       width: 100%;
       justify-content: center;
@@ -586,7 +644,14 @@
       width: 100%;
       font-size: 0.95rem;
     }
-    .report-toolbar > div {
+    .report-toolbar .toolbar-right {
+      width: 100%;
+      margin-left: 0 !important;
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+    .report-toolbar .toolbar-actions {
       width: 100%;
       display: grid !important;
       grid-template-columns: 1fr 1fr 1fr;
@@ -598,6 +663,11 @@
       padding: 10px 6px;
       font-size: 0.8rem;
       white-space: nowrap;
+    }
+    .footer-toggle {
+      padding: 8px 14px 8px 10px;
+      font-size: 0.88rem;
+      align-self: flex-start;
     }
     /* ย่อหน้า A4 ให้พอดีจอ (พรีวิว) — ตอนพิมพ์/PDF ยังใช้ขนาดจริง */
     #report-content {
@@ -646,8 +716,8 @@
       height: 22px;
       font-size: 0.75rem;
     }
-    .report-toolbar > div {
-      grid-template-columns: 1fr;
+    .report-toolbar .toolbar-actions {
+      grid-template-columns: 1fr !important;
     }
     .a4-page .kpi-report {
       grid-template-columns: 1fr;
@@ -741,6 +811,11 @@
     <p>เครื่องมือประเมินปริมาณน้ำท่ารายเดือนตามลักษณะภูมิประเทศ · รองรับการส่งออกรายงาน PDF แบบเดียวกับสคริปต์ต้นฉบับ</p>
   </div>
   <div class="header-actions">
+    <label class="footer-toggle on" id="lblFooterToggleHeader" title="เปิด/ปิดข้อความท้ายกระดาษในรายงาน" style="border-color:rgba(255,255,255,.45)">
+      <input type="checkbox" id="chkShowFooterHeader" checked onchange="syncFooterToggle(this)">
+      <span class="check">✓</span>
+      <span>ท้ายกระดาษ</span>
+    </label>
     <button class="btn btn-primary" onclick="recalculate()">คำนวณใหม่</button>
     <button class="btn btn-success" onclick="openReport()">ส่งออกรายงาน</button>
   </div>
@@ -896,14 +971,17 @@
   <div class="report-panel">
     <div class="report-toolbar">
       <span style="font-weight:600">รายงานการวิเคราะห์ปริมาณน้ำท่า</span>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.88rem;cursor:pointer;user-select:none;white-space:nowrap;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:6px">
-          <input type="checkbox" id="chkShowFooter" checked onchange="toggleReportFooter()" style="width:16px;height:16px;accent-color:#196F3D;cursor:pointer">
-          แสดงท้ายกระดาษ
+      <div class="toolbar-right" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto">
+        <label class="footer-toggle on" id="lblFooterToggle" title="เปิด/ปิดข้อความท้ายกระดาษในรายงาน">
+          <input type="checkbox" id="chkShowFooter" checked onchange="toggleReportFooter()">
+          <span class="check">✓</span>
+          <span>ท้ายกระดาษ</span>
         </label>
-        <button class="btn btn-success" onclick="downloadPdf()">ดาวน์โหลด PDF</button>
-        <button class="btn btn-outline" style="background:#fff;color:#154360" onclick="printReport()">พิมพ์</button>
-        <button class="btn btn-outline" style="background:#fff;color:#154360" onclick="closeReport()">ปิด</button>
+        <div class="toolbar-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-success" onclick="downloadPdf()">ดาวน์โหลด PDF</button>
+          <button class="btn btn-outline" style="background:#fff;color:#154360" onclick="printReport()">พิมพ์</button>
+          <button class="btn btn-outline" style="background:#fff;color:#154360" onclick="closeReport()">ปิด</button>
+        </div>
       </div>
     </div>
     <div id="report-content"></div>
@@ -1420,12 +1498,29 @@ function closeReport() {
   document.getElementById("report-overlay").classList.remove("show");
 }
 
-/** เปิด/ปิดท้ายกระดาษ แล้วรีเฟรชรายงานถ้าเปิดอยู่ */
-function toggleReportFooter() {
+/** ซิงก์สถานะปุ่มท้ายกระดาษทั้งแถบหัวและในรายงาน */
+function syncFooterToggle(sourceEl) {
+  const checked = sourceEl ? sourceEl.checked : true;
+  const ids = ["chkShowFooter", "chkShowFooterHeader"];
+  const lbls = ["lblFooterToggle", "lblFooterToggleHeader"];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.checked = checked;
+  });
+  lbls.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("on", checked);
+  });
   const overlay = document.getElementById("report-overlay");
   if (overlay && overlay.classList.contains("show") && lastCalc) {
     openReport();
   }
+}
+
+/** เปิด/ปิดท้ายกระดาษ แล้วรีเฟรชรายงานถ้าเปิดอยู่ */
+function toggleReportFooter() {
+  const chk = document.getElementById("chkShowFooter");
+  syncFooterToggle(chk);
 }
 
 function esc(s) {
